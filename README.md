@@ -26,8 +26,11 @@ Run from the root of the repository.
 
 ```bash
 make run PROGRAM=hello-world.bin   # simulate a program loaded into RAM1
-make clean                         # delete work/
+make rtl/leaf_soc.v                # extract the SoC's Verilog from the release
+make clean                         # delete work/ and rtl/leaf_soc.v
 ```
+
+`make rtl/leaf_soc.v` does not need the technology files, and `make run` runs it when needed. An existing `rtl/leaf_soc.v` is kept, unless `SOC_VERSION` or `SOC_PACKAGE` is given.
 
 `PROGRAM` is a raw image of up to 32 KB, linked to run from RAM1. The programs in the main repository's `sw/` directory can be used. The simulation prints what the SoC sends over the UART; read that output to tell whether the program passed.
 
@@ -36,7 +39,7 @@ make clean                         # delete work/
 | `PROGRAM` | none | Program to simulate, required by `run` |
 | `RUN_CYCLES` | `500000` | Clock cycles to simulate after boot |
 | `SOC_VERSION` | `v0.1.0` | Release to download |
-| `SOC_PACKAGE` | release of `SOC_VERSION` | Local `.tar.gz` package to use instead |
+| `SOC_PACKAGE` | none | Local `.tar.gz` package to use instead of the download |
 | `TECH_DIR` | `tech` | Directory of the technology files |
 
 ## License
