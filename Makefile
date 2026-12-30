@@ -1,5 +1,5 @@
 SOC_VERSION ?= v0.1.0
-SOC_PACKAGE ?=
+SOC_PACKAGE ?= $(WORKDIR)/leaf-soc-qpe-$(SOC_VERSION).tar.gz
 PROGRAM     ?=
 RUN_CYCLES  ?= 500000
 TECH_DIR    ?= tech
@@ -29,18 +29,18 @@ $(RTL_DIR) $(WORKDIR) $(SIM_DIR):
 
 FORCE:
 
+$(WORKDIR)/leaf-soc-qpe-$(SOC_VERSION).tar.gz: | $(WORKDIR)
+	@gh release download $(SOC_VERSION) -R $(SOC_REPO) -p $(@F) -O $@.tmp --clobber
+	@mv $@.tmp $@
+
 # An existing netlist is kept, unless a release or package is given
 ifneq ($(filter-out file,$(origin SOC_VERSION) $(origin SOC_PACKAGE)),)
 $(NETLIST): FORCE
 endif
 
-$(NETLIST): | $(RTL_DIR)
-	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && pkg="$(SOC_PACKAGE)" && \
-	if [ -z "$$pkg" ]; then \
-	    pkg=$$tmp/soc.tar.gz; \
-	    gh release download $(SOC_VERSION) -R $(SOC_REPO) -p leaf-soc-qpe-$(SOC_VERSION).tar.gz -O $$pkg; \
-	fi && \
-	tar -xzf "$$pkg" -C $$tmp && \
+$(NETLIST): | $(SOC_PACKAGE) $(RTL_DIR)
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	tar -xzf $(SOC_PACKAGE) -C $$tmp && \
 	(cd $$tmp && sha256sum -c --quiet SHA256SUMS) && \
 	sh scripts/write_if_changed.sh $@ < $$tmp/$(@F) && \
 	echo "$@: $$(grep '^version' $$tmp/MANIFEST), $$(grep '^commit' $$tmp/MANIFEST)"
